@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Table4Four | 4-Person English Speaking Pods</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --input-bg: #0f172a;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --warning-bg: rgba(245, 158, 11, 0.12);
+      --warning-border: #f59e0b;
+      --success: #10b981;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card);
+      max-width: 560px;
+      width: 100%;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    h1 { margin: 0; font-size: 1.85rem; color: var(--accent); letter-spacing: -0.5px; }
+    .pill-tag {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    p.subtitle { margin: 0 0 22px; color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
+
+    .warning-box {
+      background: var(--warning-bg);
+      border-left: 4px solid var(--warning-border);
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 22px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: #fde68a;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 500px) {
+      .row-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-group { margin-bottom: 18px; }
+    label { display: block; margin-bottom: 7px; font-weight: 600; font-size: 0.88rem; color: #e2e8f0; }
+    
+    input[type="text"], input[type="email"], select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus { border-color: var(--accent); }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .topic-btn {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+
+    .topic-btn:hover { border-color: #64748b; }
+    .topic-btn.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 20px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .checkbox-group input { margin-top: 3px; accent-color: var(--accent); transform: scale(1.2); cursor: pointer; }
+
+    button.submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 9px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button.submit-btn:hover { background: var(--accent-hover); color: #fff; }
+
+    /* Result Screen */
+    #result-screen { display: none; }
+    .pod-card {
+      background: var(--input-bg);
+      border: 1px solid var(--success);
+      padding: 20px;
+      border-radius: 14px;
+      margin-top: 14px;
+    }
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--success);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .level-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .debate-box {
+      background: rgba(255,255,255,0.04);
+      border-left: 3px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 6px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+    .squad-box {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .squad-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .member-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+    }
+    .member-contact { color: var(--accent); font-family: monospace; font-size: 0.84rem; }
+    .empty-slot { color: var(--muted); font-style: italic; }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .meet-link {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: var(--success);
+      color: #06281e;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .copy-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #475569; }
+    .reset-demo {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .reset-demo a { color: var(--accent); cursor: pointer; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- FORM SCREEN -->
+  <div id="form-screen">
+    <div class="header-row">
+      <h1>Table4Four 🎙️</h1>
+      <span class="pill-tag">Max 4 / Table</span>
+    </div>
+    <p class="subtitle">Break the 250-person crowd. Pull up a chair with 3 peers who share your interests and start speaking English.</p>
+
+    <div class="warning-box">
+      ⚠️ <strong>Table Rules:</strong><br/>
+      1. <strong>English only</strong> at the table.<br/>
+      2. Each member can join <strong>only one 4-person table</strong> (strictly locked after entry).
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="userName">Full Name</label>
+        <input type="text" id="userName" placeholder="e.g., Deniz Kaya" required />
+      </div>
+
+      <div class="form-group">
+        <label for="userContact">WhatsApp / Telegram</label>
+        <input type="text" id="userContact" placeholder="+90 5XX... or @username" required />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div class="form-group">
+        <label for="userEmail">Email (1-Entry Lock)</label>
+        <input type="email" id="userEmail" placeholder="name@example.com" required />
+      </div>
+
+      <div class="form-group">
+        <label for="userLevel">Speaking Comfort Level</label>
+        <select id="userLevel">
+          <option value="Confidence Builder (A2-B1)">Confidence Builder (A2–B1)</option>
+          <option value="Fluent & Conversational (B2+)">Fluent & Conversational (B2+)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Pick Your Primary Interest (Determines Your Table)</label>
+      <div class="topics-grid" id="topicsGrid">
+        <button type="button" class="topic-btn" data-topic="Cinema & Series">🎬 Cinema & Series</button>
+        <button type="button" class="topic-btn" data-topic="History & Culture">🏛️ History & Culture</button>
+        <button type="button" class="topic-btn" data-topic="Tech & AI">🤖 Tech & AI</button>
+        <button type="button" class="topic-btn" data-topic="Books & Philosophy">📚 Books & Philosophy</button>
+        <button type="button" class="topic-btn" data-topic="Travel & Lifestyle">✈️ Travel & Lifestyle</button>
+        <button type="button" class="topic-btn" data-topic="Business & Economy">📈 Business & Economy</button>
+      </div>
+    </div>
+
+    <div class="checkbox-group">
+      <input type="checkbox" id="englishConfirm" />
+      <label for="englishConfirm" style="font-weight: 400; margin: 0; cursor: pointer;">
+        I agree to speak <strong>only in English</strong>, share my contact handle with my 3 tablemates to schedule our first call, and accept the 1-table limit.
+      </label>
+    </div>
+
+    <button class="submit-btn" onclick="assignRoom()">Find My Table of 4</button>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="header-row">
+      <h1>Seat Reserved! 🎉</h1>
+      <span class="pill-tag" id="podIdTag">TABLE #04</span>
+    </div>
+    <p class="subtitle">Your seat is locked. Message your tablemates below to set your first call time.</p>
+
+    <div class="pod-card">
+      <div class="badge-row">
+        <span class="badge" id="podCapacity">3 / 4 Seats Filled</span>
+        <span class="level-badge" id="podLevelDisplay">B2+</span>
+      </div>
+      
+      <h3 id="podTopic" style="margin: 6px 0; font-size: 1.25rem;">Cinema & Series</h3>
+      
+      <div class="debate-box">
+        <strong style="color: var(--accent); font-size: 0.8rem; text-transform: uppercase;">Session 1 Icebreaker / Debate Topic:</strong><br/>
+        <span id="debateText" style="font-style: italic; display: block; margin-top: 4px;"></span>
+      </div>
+
+      <div class="squad-box">
+        <div class="squad-title">Your Table of 4 (Anti-Ghosting Roster)</div>
+        <div id="squadList"></div>
+      </div>
+
+      <p style="font-size: 0.8rem; color: var(--muted); margin: 12px 0 0;">
+        * Note: This topic is just a starter for your first session. After that, your table decides future topics & schedules freely.
+      </p>
+
+      <div class="btn-group">
+        <a href="#" target="_blank" class="meet-link" id="meetUrl">Join Jitsi Table →</a>
+        <button class="copy-btn" onclick="copyPodDetails()">📋 Copy Table Info</button>
+      </div>
+    </div>
+
+    <div class="reset-demo">
+      Testing mode: <a onclick="resetDemo()">Clear local lock to test another user</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedTopic = "";
+  let currentSummaryText = "";
+
+  const debateBank = {
+    "Cinema & Series": [
+      "Are modern streaming platforms killing the magic of cinema, or democratizing storytelling?",
+      "Which movie or series villain actually had a point, and why?"
+    ],
+    "History & Culture": [
+      "If you could witness one historical turning point without changing it, which would it be and why?",
+      "Does preserving old traditions hold societies back, or keep them grounded?"
+    ],
+    "Tech & AI": [
+      "Will AI make human creativity more valuable, or slowly replace original artistic expression?",
+      "Should there be a strict global pause on advanced AI development, or is speed essential?"
+    ],
+    "Books & Philosophy": [
+      "Is it better to read classic literature to understand human nature, or modern non-fiction to navigate today's world?",
+      "Are humans naturally cooperative, or only cooperative when it benefits them?"
+    ],
+    "Travel & Lifestyle": [
+      "Does slow travel in one city teach you more than visiting five countries in two weeks?",
+      "Is digital nomadism sustainable long-term, or does everyone eventually crave roots?"
+    ],
+    "Business & Economy": [
+      "Is remote work the permanent future of global business, or will office culture make a strong comeback?",
+      "Should companies prioritize rapid growth over employee work-life balance?"
+    ]
+  };
+
+  document.querySelectorAll('.topic-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedTopic = btn.getAttribute('data-topic');
+    });
+  });
+
+  function assignRoom() {
+    const name = document.getElementById('userName').value.trim();
+    const contact = document.getElementById('userContact').value.trim();
+    const email = document.getElementById('userEmail').value.trim().toLowerCase();
+    const level = document.getElementById('userLevel').value;
+    const confirmed = document.getElementById('englishConfirm').checked;
+
+    if (!name || !contact || !email || !selectedTopic) {
+      alert("Please fill in your name, WhatsApp/Telegram handle, email, and select an interest.");
+      return;
+    }
+    if (!confirmed) {
+      alert("Please accept the English-only and single-table rules first.");
+      return;
+    }
+
+    // 1. Tek giriş kontrolü (Canlıda Google Sheets backend bu kontrolü yapacak)
+    if (localStorage.getItem('table4four_locked_' + email)) {
+      alert("Access Denied: This email is already seated at a table. Each member can only join once.");
+      return;
+    }
+    localStorage.setItem('table4four_locked_' + email, "true");
+
+    // 2. Demo için aynı ilgi alanı + seviye havuzu simülasyonu
+    const bucketKey = `t4f_sim_${selectedTopic}_${level}`;
+    let squad = JSON.parse(localStorage.getItem(bucketKey) || "[]");
+    
+    // Eğer önceki masa 4 kişiyle dolduysa yeni masa başlat
+    if (squad.length >= 4) {
+      squad = [];
+    }
+    squad.push({ name, contact });
+    localStorage.setItem(bucketKey, JSON.stringify(squad));
+
+    // Masa numarası ve Jitsi linki üretimi
+    const tableNumber = Math.floor(Math.random() * 15) + 1;
+    const cleanTopic = selectedTopic.replace(/[^a-zA-Z]/g, '');
+    const levelCode = level.includes("B2+") ? "B2Plus" : "A2B1";
+    const jitsiUrl = `https://meet.jit.si/Table4Four-${cleanTopic}-${levelCode}-Table${tableNumber}`;
+
+    // Rastgele tartışma konusu seçimi
+    const topicsList = debateBank[selectedTopic];
+    const chosenDebate = topicsList[tableNumber % topicsList.length];
+
+    // Arayüzü doldur
+    document.getElementById('podIdTag').innerText = `TABLE #${String(tableNumber).padStart(2, '0')}`;
+    document.getElementById('podCapacity').innerText = `${squad.length} / 4 Seats Filled ${squad.length === 4 ? '(FULL)' : ''}`;
+    document.getElementById('podLevelDisplay').innerText = level;
+    document.getElementById('podTopic').innerText = selectedTopic;
+    document.getElementById('debateText').innerText = `"${chosenDebate}"`;
+    document.getElementById('meetUrl').href = jitsiUrl;
+
+    // 4 kişilik listeyi oluştur
+    const squadListEl = document.getElementById('squadList');
+    squadListEl.innerHTML = "";
+    for (let i = 0; i < 4; i++) {
+      if (squad[i]) {
+        squadListEl.innerHTML += `
+          <div class="member-item">
+            <span><strong>#${i + 1}</strong> ${squad[i].name} ${i === squad.length - 1 ? '(You)' : ''}</span>
+            <span class="member-contact">${squad[i].contact}</span>
+          </div>`;
+      } else {
+        squadListEl.innerHTML += `
+          <div class="member-item">
+            <span class="empty-slot">#${i + 1} Waiting for member...</span>
+            <span class="empty-slot">Open seat</span>
+          </div>`;
+      }
+    }
+
+    currentSummaryText = `Table4Four — Table #${tableNumber} (${selectedTopic} - ${level})\nJitsi Room: ${jitsiUrl}\nDebate Starter: "${chosenDebate}"\nMembers: ${squad.map(m => `${m.name} (${m.contact})`).join(', ')}`;
+
+    document.getElementById('form-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+  }
+
+  function copyPodDetails() {
+    navigator.clipboard.writeText(currentSummaryText).then(() => {
+      alert("Table link, debate topic, and member contacts copied to clipboard!");
+    });
+  }
+
+  function resetDemo() {
+    Object.keys(localStorage).forEach(k => {
+      if (k.startsWith('table4four_locked_') || k.startsWith('t4f_sim_')) {
+        localStorage.removeItem(k);
+      }
+    });
+    location.reload();
+  }
+</script>
+
+</body>
+</html>
