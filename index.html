@@ -59,14 +59,40 @@
       text-transform: uppercase;
     }
 
-    p.subtitle { margin: 0 0 22px; color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
+    p.subtitle { margin: 0 0 18px; color: var(--muted); font-size: 0.94rem; line-height: 1.5; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--input-bg);
+      padding: 5px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--accent);
+    }
 
     .warning-box {
       background: var(--warning-bg);
       border-left: 4px solid var(--warning-border);
       padding: 12px 15px;
       border-radius: 8px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       font-size: 0.88rem;
       line-height: 1.45;
       color: #fde68a;
@@ -82,7 +108,7 @@
       .row-2 { grid-template-columns: 1fr; }
     }
 
-    .form-group { margin-bottom: 18px; }
+    .form-group { margin-bottom: 16px; }
     label { display: block; margin-bottom: 7px; font-weight: 600; font-size: 0.88rem; color: #e2e8f0; }
     
     input[type="text"], input[type="email"], select {
@@ -94,7 +120,6 @@
       color: var(--text);
       font-size: 0.95rem;
       outline: none;
-      transition: border-color 0.2s;
     }
 
     input:focus, select:focus { border-color: var(--accent); }
@@ -114,10 +139,8 @@
       cursor: pointer;
       text-align: left;
       font-size: 0.88rem;
-      transition: all 0.15s ease;
     }
 
-    .topic-btn:hover { border-color: #64748b; }
     .topic-btn.selected {
       border-color: var(--accent);
       background: rgba(56, 189, 248, 0.16);
@@ -129,13 +152,13 @@
       display: flex;
       align-items: flex-start;
       gap: 10px;
-      margin: 20px 0;
+      margin: 18px 0;
       font-size: 0.85rem;
       color: var(--muted);
       line-height: 1.4;
     }
 
-    .checkbox-group input { margin-top: 3px; accent-color: var(--accent); transform: scale(1.2); cursor: pointer; }
+    .checkbox-group input { margin-top: 3px; accent-color: var(--accent); transform: scale(1.2); }
 
     button.submit-btn {
       width: 100%;
@@ -147,13 +170,12 @@
       font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
-    button.submit-btn:hover { background: var(--accent-hover); color: #fff; }
+    button.submit-btn:disabled { opacity: 0.6; cursor: wait; }
 
-    /* Result Screen */
-    #result-screen { display: none; }
+    #result-screen, #check-tab { display: none; }
+
     .pod-card {
       background: var(--input-bg);
       border: 1px solid var(--success);
@@ -205,19 +227,14 @@
       color: #cbd5e1;
       margin-bottom: 8px;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
     .member-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       background: rgba(255,255,255,0.03);
-      padding: 8px 12px;
+      padding: 9px 12px;
       border-radius: 6px;
       margin-bottom: 6px;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
     }
-    .member-contact { color: var(--accent); font-family: monospace; font-size: 0.84rem; }
     .empty-slot { color: var(--muted); font-style: italic; }
 
     .btn-group {
@@ -248,97 +265,106 @@
       font-size: 0.9rem;
       cursor: pointer;
     }
-    .copy-btn:hover { background: #475569; }
-    .reset-demo {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    .reset-demo a { color: var(--accent); cursor: pointer; text-decoration: underline; }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <!-- FORM SCREEN -->
-  <div id="form-screen">
+  <div id="main-screen">
     <div class="header-row">
       <h1>Table4Four 🎙️</h1>
       <span class="pill-tag">Max 4 / Table</span>
     </div>
     <p class="subtitle">Break the 250-person crowd. Pull up a chair with 3 peers who share your interests and start speaking English.</p>
 
-    <div class="warning-box">
-      ⚠️ <strong>Table Rules:</strong><br/>
-      1. <strong>English only</strong> at the table.<br/>
-      2. Each member can join <strong>only one 4-person table</strong> (strictly locked after entry).
+    <div class="tabs">
+      <button class="tab-btn active" id="tabJoinBtn" onclick="switchTab('join')">Join a Table</button>
+      <button class="tab-btn" id="tabCheckBtn" onclick="switchTab('check')">Check My Table</button>
     </div>
 
-    <div class="row-2">
-      <div class="form-group">
-        <label for="userName">Full Name</label>
-        <input type="text" id="userName" placeholder="e.g., Deniz Kaya" required />
+    <!-- JOIN TAB -->
+    <div id="join-tab">
+      <div class="warning-box">
+        ⚠️ <strong>Table Rules:</strong><br/>
+        1. <strong>English only</strong> at the table.<br/>
+        2. Each member can join <strong>only one 4-person table</strong> (strictly locked by email).
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="userName">Full Name</label>
+          <input type="text" id="userName" placeholder="e.g., Deniz Kaya" />
+        </div>
+        <div class="form-group">
+          <label for="userContact">WhatsApp / Telegram</label>
+          <input type="text" id="userContact" placeholder="+90 5XX... or @username" />
+        </div>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="userEmail">Email (1-Entry Lock)</label>
+          <input type="email" id="userEmail" placeholder="name@example.com" />
+        </div>
+        <div class="form-group">
+          <label for="userLevel">Speaking Comfort Level</label>
+          <select id="userLevel">
+            <option value="Confidence Builder (A2-B1)">Confidence Builder (A2–B1)</option>
+            <option value="Fluent & Conversational (B2+)">Fluent & Conversational (B2+)</option>
+          </select>
+        </div>
       </div>
 
       <div class="form-group">
-        <label for="userContact">WhatsApp / Telegram</label>
-        <input type="text" id="userContact" placeholder="+90 5XX... or @username" required />
+        <label>Pick Your Primary Interest</label>
+        <div class="topics-grid" id="topicsGrid">
+          <button type="button" class="topic-btn" data-topic="Cinema & Series">🎬 Cinema & Series</button>
+          <button type="button" class="topic-btn" data-topic="History & Culture">🏛️ History & Culture</button>
+          <button type="button" class="topic-btn" data-topic="Tech & AI">🤖 Tech & AI</button>
+          <button type="button" class="topic-btn" data-topic="Books & Philosophy">📚 Books & Philosophy</button>
+          <button type="button" class="topic-btn" data-topic="Travel & Lifestyle">✈️ Travel & Lifestyle</button>
+          <button type="button" class="topic-btn" data-topic="Business & Economy">📈 Business & Economy</button>
+        </div>
       </div>
+
+      <div class="checkbox-group">
+        <input type="checkbox" id="englishConfirm" />
+        <label for="englishConfirm" style="font-weight: 400; margin: 0; cursor: pointer;">
+          I agree to speak <strong>only in English</strong>, share my contact handle with my 3 tablemates, and accept the 1-table limit.
+        </label>
+      </div>
+
+      <button class="submit-btn" id="joinSubmitBtn" onclick="submitJoin()">Find My Table of 4</button>
     </div>
 
-    <div class="row-2">
+    <!-- CHECK TAB -->
+    <div id="check-tab">
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 16px;">
+        Already registered? Enter your email to see who else joined your 4-person table and get your Jitsi link.
+      </p>
       <div class="form-group">
-        <label for="userEmail">Email (1-Entry Lock)</label>
-        <input type="email" id="userEmail" placeholder="name@example.com" required />
+        <label for="checkEmail">Registered Email Address</label>
+        <input type="email" id="checkEmail" placeholder="name@example.com" />
       </div>
-
-      <div class="form-group">
-        <label for="userLevel">Speaking Comfort Level</label>
-        <select id="userLevel">
-          <option value="Confidence Builder (A2-B1)">Confidence Builder (A2–B1)</option>
-          <option value="Fluent & Conversational (B2+)">Fluent & Conversational (B2+)</option>
-        </select>
-      </div>
+      <button class="submit-btn" id="checkSubmitBtn" onclick="submitCheck()">View My Table Status</button>
     </div>
-
-    <div class="form-group">
-      <label>Pick Your Primary Interest (Determines Your Table)</label>
-      <div class="topics-grid" id="topicsGrid">
-        <button type="button" class="topic-btn" data-topic="Cinema & Series">🎬 Cinema & Series</button>
-        <button type="button" class="topic-btn" data-topic="History & Culture">🏛️ History & Culture</button>
-        <button type="button" class="topic-btn" data-topic="Tech & AI">🤖 Tech & AI</button>
-        <button type="button" class="topic-btn" data-topic="Books & Philosophy">📚 Books & Philosophy</button>
-        <button type="button" class="topic-btn" data-topic="Travel & Lifestyle">✈️ Travel & Lifestyle</button>
-        <button type="button" class="topic-btn" data-topic="Business & Economy">📈 Business & Economy</button>
-      </div>
-    </div>
-
-    <div class="checkbox-group">
-      <input type="checkbox" id="englishConfirm" />
-      <label for="englishConfirm" style="font-weight: 400; margin: 0; cursor: pointer;">
-        I agree to speak <strong>only in English</strong>, share my contact handle with my 3 tablemates to schedule our first call, and accept the 1-table limit.
-      </label>
-    </div>
-
-    <button class="submit-btn" onclick="assignRoom()">Find My Table of 4</button>
   </div>
 
   <!-- RESULT SCREEN -->
   <div id="result-screen">
     <div class="header-row">
-      <h1>Seat Reserved! 🎉</h1>
-      <span class="pill-tag" id="podIdTag">TABLE #04</span>
+      <h1 id="resultHeading">Seat Reserved! 🎉</h1>
+      <span class="pill-tag" id="podIdTag">TABLE</span>
     </div>
-    <p class="subtitle">Your seat is locked. Message your tablemates below to set your first call time.</p>
+    <p class="subtitle" id="resultSub">Message your tablemates below to set your first call time.</p>
 
     <div class="pod-card">
       <div class="badge-row">
-        <span class="badge" id="podCapacity">3 / 4 Seats Filled</span>
-        <span class="level-badge" id="podLevelDisplay">B2+</span>
+        <span class="badge" id="podCapacity">Seats Filled</span>
+        <span class="level-badge" id="podLevelDisplay">Level</span>
       </div>
       
-      <h3 id="podTopic" style="margin: 6px 0; font-size: 1.25rem;">Cinema & Series</h3>
+      <h3 id="podTopic" style="margin: 6px 0; font-size: 1.25rem;">Topic</h3>
       
       <div class="debate-box">
         <strong style="color: var(--accent); font-size: 0.8rem; text-transform: uppercase;">Session 1 Icebreaker / Debate Topic:</strong><br/>
@@ -346,13 +372,9 @@
       </div>
 
       <div class="squad-box">
-        <div class="squad-title">Your Table of 4 (Anti-Ghosting Roster)</div>
+        <div class="squad-title">Your Table of 4</div>
         <div id="squadList"></div>
       </div>
-
-      <p style="font-size: 0.8rem; color: var(--muted); margin: 12px 0 0;">
-        * Note: This topic is just a starter for your first session. After that, your table decides future topics & schedules freely.
-      </p>
 
       <div class="btn-group">
         <a href="#" target="_blank" class="meet-link" id="meetUrl">Join Jitsi Table →</a>
@@ -360,42 +382,18 @@
       </div>
     </div>
 
-    <div class="reset-demo">
-      Testing mode: <a onclick="resetDemo()">Clear local lock to test another user</a>
+    <div style="text-align: center; margin-top: 16px;">
+      <a onclick="location.reload()" style="color: var(--accent); font-size: 0.85rem; cursor: pointer; text-decoration: underline;">← Back to Main Screen</a>
     </div>
   </div>
 </div>
 
 <script>
+  // BURAYA APPS SCRIPT WEB APP URL'SİNİ YAPIŞTIR:
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzZlhZKZZZ5kJi8da5-JsUk3tSgvVm65DvPB-q0Vm-AJUALn49-5vVLcUmyB4UhNEKMVA/exec";
+
   let selectedTopic = "";
   let currentSummaryText = "";
-
-  const debateBank = {
-    "Cinema & Series": [
-      "Are modern streaming platforms killing the magic of cinema, or democratizing storytelling?",
-      "Which movie or series villain actually had a point, and why?"
-    ],
-    "History & Culture": [
-      "If you could witness one historical turning point without changing it, which would it be and why?",
-      "Does preserving old traditions hold societies back, or keep them grounded?"
-    ],
-    "Tech & AI": [
-      "Will AI make human creativity more valuable, or slowly replace original artistic expression?",
-      "Should there be a strict global pause on advanced AI development, or is speed essential?"
-    ],
-    "Books & Philosophy": [
-      "Is it better to read classic literature to understand human nature, or modern non-fiction to navigate today's world?",
-      "Are humans naturally cooperative, or only cooperative when it benefits them?"
-    ],
-    "Travel & Lifestyle": [
-      "Does slow travel in one city teach you more than visiting five countries in two weeks?",
-      "Is digital nomadism sustainable long-term, or does everyone eventually crave roots?"
-    ],
-    "Business & Economy": [
-      "Is remote work the permanent future of global business, or will office culture make a strong comeback?",
-      "Should companies prioritize rapid growth over employee work-life balance?"
-    ]
-  };
 
   document.querySelectorAll('.topic-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -405,7 +403,14 @@
     });
   });
 
-  function assignRoom() {
+  function switchTab(tab) {
+    document.getElementById('join-tab').style.display = tab === 'join' ? 'block' : 'none';
+    document.getElementById('check-tab').style.display = tab === 'check' ? 'block' : 'none';
+    document.getElementById('tabJoinBtn').classList.toggle('active', tab === 'join');
+    document.getElementById('tabCheckBtn').classList.toggle('active', tab === 'check');
+  }
+
+  async function submitJoin() {
     const name = document.getElementById('userName').value.trim();
     const contact = document.getElementById('userContact').value.trim();
     const email = document.getElementById('userEmail').value.trim().toLowerCase();
@@ -413,7 +418,7 @@
     const confirmed = document.getElementById('englishConfirm').checked;
 
     if (!name || !contact || !email || !selectedTopic) {
-      alert("Please fill in your name, WhatsApp/Telegram handle, email, and select an interest.");
+      alert("Please fill in all fields and select an interest.");
       return;
     }
     if (!confirmed) {
@@ -421,80 +426,93 @@
       return;
     }
 
-    // 1. Tek giriş kontrolü (Canlıda Google Sheets backend bu kontrolü yapacak)
-    if (localStorage.getItem('table4four_locked_' + email)) {
-      alert("Access Denied: This email is already seated at a table. Each member can only join once.");
+    const btn = document.getElementById('joinSubmitBtn');
+    btn.disabled = true;
+    btn.innerText = "Matching you to a table...";
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "join", name, contact, email, topic: selectedTopic, level })
+      });
+      const result = await response.json();
+
+      if (result.status === "already_joined") {
+        alert(result.message);
+        renderTable(result.table, "Your Assigned Table");
+      } else if (result.status === "ok") {
+        renderTable(result.table, "Seat Reserved! 🎉");
+      } else {
+        alert("Error: " + result.message);
+      }
+    } catch (err) {
+      alert("Connection error. Please check your internet or Script URL.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Find My Table of 4";
+    }
+  }
+
+  async function submitCheck() {
+    const email = document.getElementById('checkEmail').value.trim().toLowerCase();
+    if (!email) {
+      alert("Please enter your registered email.");
       return;
     }
-    localStorage.setItem('table4four_locked_' + email, "true");
 
-    // 2. Demo için aynı ilgi alanı + seviye havuzu simülasyonu
-    const bucketKey = `t4f_sim_${selectedTopic}_${level}`;
-    let squad = JSON.parse(localStorage.getItem(bucketKey) || "[]");
-    
-    // Eğer önceki masa 4 kişiyle dolduysa yeni masa başlat
-    if (squad.length >= 4) {
-      squad = [];
+    const btn = document.getElementById('checkSubmitBtn');
+    btn.disabled = true;
+    btn.innerText = "Checking...";
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "check", email })
+      });
+      const result = await response.json();
+
+      if (result.status === "ok" && result.table) {
+        renderTable(result.table, "Your Table Status 📋");
+      } else {
+        alert(result.message || "Table not found.");
+      }
+    } catch (err) {
+      alert("Connection error.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "View My Table Status";
     }
-    squad.push({ name, contact });
-    localStorage.setItem(bucketKey, JSON.stringify(squad));
+  }
 
-    // Masa numarası ve Jitsi linki üretimi
-    const tableNumber = Math.floor(Math.random() * 15) + 1;
-    const cleanTopic = selectedTopic.replace(/[^a-zA-Z]/g, '');
-    const levelCode = level.includes("B2+") ? "B2Plus" : "A2B1";
-    const jitsiUrl = `https://meet.jit.si/Table4Four-${cleanTopic}-${levelCode}-Table${tableNumber}`;
+  function renderTable(table, heading) {
+    document.getElementById('resultHeading').innerText = heading;
+    document.getElementById('podIdTag').innerText = table.tableId;
+    document.getElementById('podCapacity').innerText = `${table.members.length} / 4 Seats Filled (${table.status})`;
+    document.getElementById('podLevelDisplay').innerText = table.level;
+    document.getElementById('podTopic').innerText = table.topic;
+    document.getElementById('debateText').innerText = `"${table.debate}"`;
+    document.getElementById('meetUrl').href = table.jitsiUrl;
 
-    // Rastgele tartışma konusu seçimi
-    const topicsList = debateBank[selectedTopic];
-    const chosenDebate = topicsList[tableNumber % topicsList.length];
-
-    // Arayüzü doldur
-    document.getElementById('podIdTag').innerText = `TABLE #${String(tableNumber).padStart(2, '0')}`;
-    document.getElementById('podCapacity').innerText = `${squad.length} / 4 Seats Filled ${squad.length === 4 ? '(FULL)' : ''}`;
-    document.getElementById('podLevelDisplay').innerText = level;
-    document.getElementById('podTopic').innerText = selectedTopic;
-    document.getElementById('debateText').innerText = `"${chosenDebate}"`;
-    document.getElementById('meetUrl').href = jitsiUrl;
-
-    // 4 kişilik listeyi oluştur
     const squadListEl = document.getElementById('squadList');
     squadListEl.innerHTML = "";
     for (let i = 0; i < 4; i++) {
-      if (squad[i]) {
-        squadListEl.innerHTML += `
-          <div class="member-item">
-            <span><strong>#${i + 1}</strong> ${squad[i].name} ${i === squad.length - 1 ? '(You)' : ''}</span>
-            <span class="member-contact">${squad[i].contact}</span>
-          </div>`;
+      if (table.members[i]) {
+        squadListEl.innerHTML += `<div class="member-item"><strong>#${i + 1}</strong> ${table.members[i]}</div>`;
       } else {
-        squadListEl.innerHTML += `
-          <div class="member-item">
-            <span class="empty-slot">#${i + 1} Waiting for member...</span>
-            <span class="empty-slot">Open seat</span>
-          </div>`;
+        squadListEl.innerHTML += `<div class="member-item empty-slot">#${i + 1} Waiting for member...</div>`;
       }
     }
 
-    currentSummaryText = `Table4Four — Table #${tableNumber} (${selectedTopic} - ${level})\nJitsi Room: ${jitsiUrl}\nDebate Starter: "${chosenDebate}"\nMembers: ${squad.map(m => `${m.name} (${m.contact})`).join(', ')}`;
+    currentSummaryText = `Table4Four — ${table.tableId} (${table.topic})\nJitsi Room: ${table.jitsiUrl}\nDebate Starter: "${table.debate}"\nMembers: ${table.members.join(' | ')}`;
 
-    document.getElementById('form-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'none';
     document.getElementById('result-screen').style.display = 'block';
   }
 
   function copyPodDetails() {
     navigator.clipboard.writeText(currentSummaryText).then(() => {
-      alert("Table link, debate topic, and member contacts copied to clipboard!");
+      alert("Table link, debate topic, and member contacts copied!");
     });
-  }
-
-  function resetDemo() {
-    Object.keys(localStorage).forEach(k => {
-      if (k.startsWith('table4four_locked_') || k.startsWith('t4f_sim_')) {
-        localStorage.removeItem(k);
-      }
-    });
-    location.reload();
   }
 </script>
 
