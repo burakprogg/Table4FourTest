@@ -10,7 +10,7 @@
     // BURAYA GOOGLE APPS SCRIPT WEB APP URL'Nİ YAPIŞTIR (TIRNAKLARI SİLME!)
     // Örnek: const SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
     // =========================================================================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwkAyg2I8ELb3EHDLrBEHLZWGN95HFVXYlg2Jb_82G9eOF9hq_r3-NqNbxX0ZVzfyIGXA/exec";
+    const SCRIPT_URL = "BURAYA_WEB_APP_URL_YAPISTIR";
   </script>
 
   <style>
@@ -52,7 +52,6 @@
       padding: clamp(14px, 3vw, 36px);
     }
 
-    /* ANA KONTEYNER: Masaüstünde tam oturan geniş yapı, mobilde tam ekran fit */
     .app-shell {
       width: 100%;
       max-width: 1060px;
@@ -63,7 +62,6 @@
       overflow: hidden;
     }
 
-    /* MASAÜSTÜ 2 SÜTUNLU DÜZEN */
     .split-layout {
       display: grid;
       grid-template-columns: 360px 1fr;
@@ -336,18 +334,29 @@
     #result-screen {
       display: none;
       padding: clamp(22px, 4vw, 40px);
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
     }
 
     #check-tab { display: none; }
+
+    .mail-notice-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #a7f3d0;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
 
     .pod-card {
       background: var(--input-bg);
       border: 1px solid var(--success);
       padding: 22px;
       border-radius: 14px;
-      margin-top: 16px;
+      margin-top: 12px;
     }
 
     .badge-row {
@@ -439,12 +448,12 @@
 
     .btn-group {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 10px;
       margin-top: 18px;
     }
 
-    @media (max-width: 480px) {
+    @media (max-width: 620px) {
       .btn-group { grid-template-columns: 1fr; }
     }
 
@@ -455,20 +464,36 @@
       background: var(--success);
       color: #06281e;
       text-decoration: none;
-      padding: 13px;
+      padding: 13px 10px;
       border-radius: 9px;
       font-weight: 700;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .cal-link {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      text-decoration: none;
+      padding: 13px 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      text-align: center;
     }
 
     .copy-btn {
       background: #334155;
       color: #fff;
       border: none;
-      padding: 13px;
+      padding: 13px 10px;
       border-radius: 9px;
       font-weight: 600;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
 
@@ -495,10 +520,10 @@
 <body>
 
 <div class="app-shell">
-  <!-- ANA EKRAN (WEB'DE 2 SÜTUN, MOBİLDE TAM GENİŞLİK) -->
+  <!-- ANA EKRAN -->
   <div id="main-screen" class="split-layout">
     
-    <!-- SOL PANEL: MARKA, DAVET KODU VE KURALLAR -->
+    <!-- SOL PANEL -->
     <aside class="brand-sidebar">
       <div>
         <div class="header-row">
@@ -527,7 +552,7 @@
       </div>
     </aside>
 
-    <!-- SAĞ PANEL: FORM VE AÇIK ODALAR -->
+    <!-- SAĞ PANEL -->
     <main class="main-panel">
       <div class="tabs">
         <button class="tab-btn active" id="tabJoinBtn" onclick="switchTab('join')">Join / Create Table</button>
@@ -573,7 +598,7 @@
           </div>
         </div>
 
-        <!-- DYNAMIC LOBBY: OPEN TABLES OR NEW DATE/TIME -->
+        <!-- DYNAMIC LOBBY -->
         <div class="lobby-section" id="lobbySection">
           <div class="lobby-title">2. Choose an Open Table or Start a New One</div>
           <div id="openTablesContainer"></div>
@@ -602,10 +627,9 @@
         <div class="checkbox-group">
           <input type="checkbox" id="privacyConsent" />
           <label for="privacyConsent" style="font-weight: 400; margin: 0;">
-          <strong>Privacy &amp; Data Processing Consent (KVKK / GDPR):</strong> I explicitly consent to my name, email, and contact handle being processed and stored on cloud infrastructure (Google Sheets) by the Table4Four organizers for community management and table matching, and shared strictly with my 3 assigned tablemates. I understand I can remove my active entry anytime via "Leave This Table".
+            <strong>Privacy &amp; Data Processing Consent (KVKK / GDPR):</strong> I explicitly consent to my name, email, and contact handle being processed and stored on cloud infrastructure by the Table4Four organizers for community management and table matching, and shared strictly with my 3 assigned tablemates. I understand I can remove my active entry anytime via "Leave This Table".
           </label>
         </div>
-        
 
         <button class="submit-btn" id="joinSubmitBtn" onclick="submitJoin()">Verify & Enter Table</button>
       </div>
@@ -630,7 +654,10 @@
       <h1 id="resultHeading">Seat Reserved! 🎉</h1>
       <span class="pill-tag" id="podIdTag">TABLE</span>
     </div>
-    <p class="subtitle">Your seat is locked. Connect with your tablemates below before the session starts.</p>
+
+    <div class="mail-notice-banner" id="mailNoticeBanner">
+      ✉️ <strong>Confirmation &amp; Calendar Invite Sent!</strong> We have emailed your Jitsi room link, debate topic, and a one-click calendar invite to <strong id="sentEmailDisplay">your email</strong>. (Please check your spam/promotions folder if you don't see it within a minute.)
+    </div>
 
     <div class="pod-card">
       <div class="badge-row">
@@ -656,6 +683,7 @@
 
       <div class="btn-group">
         <a href="#" target="_blank" class="meet-link" id="meetUrl">Join Jitsi Table →</a>
+        <a href="#" target="_blank" class="cal-link" id="calUrl">📅 Add to Google Calendar</a>
         <button class="copy-btn" onclick="copyPodDetails()">📋 Copy Table Info</button>
       </div>
     </div>
@@ -752,6 +780,20 @@
     return d.toLocaleString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
+  function buildFrontendCalendarLink(table) {
+    if (!table.sessionDateTime) return "#";
+    const startObj = new Date(table.sessionDateTime);
+    if (isNaN(startObj.getTime())) return "#";
+    const endObj = new Date(startObj.getTime() + 45 * 60000);
+    const pad = (n) => String(n).padStart(2, "0");
+    const toCalStr = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+
+    const title = encodeURIComponent(`Table4Four English Session — ${table.topic} (${table.tableId})`);
+    const details = encodeURIComponent(`Jitsi Video Room: ${table.jitsiUrl}\n\nDebate Topic: "${table.debate}"\n\nRule: 100% English only!`);
+    const location = encodeURIComponent(table.jitsiUrl);
+    return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${toCalStr(startObj)}/${toCalStr(endObj)}&details=${details}&location=${location}`;
+  }
+
   function switchTab(tab) {
     document.getElementById('join-tab').style.display = tab === 'join' ? 'block' : 'none';
     document.getElementById('check-tab').style.display = tab === 'check' ? 'block' : 'none';
@@ -818,10 +860,10 @@
       if (result.status === "already_joined") {
         alert(result.message);
         activeUserEmail = email;
-        renderTable(result.table, "Your Assigned Table");
+        renderTable(result.table, "Your Assigned Table", false);
       } else if (result.status === "ok") {
         activeUserEmail = email;
-        renderTable(result.table, "Seat Reserved! 🎉");
+        renderTable(result.table, "Seat Reserved! 🎉", true);
       } else {
         alert("Notice: " + result.message);
         fetchOpenTables();
@@ -854,7 +896,7 @@
 
       if (result.status === "ok" && result.table) {
         activeUserEmail = email;
-        renderTable(result.table, "Your Table Status 📋");
+        renderTable(result.table, "Your Table Status 📋", false);
       } else {
         alert(result.message || "Table not found.");
       }
@@ -895,7 +937,7 @@
     }
   }
 
-  function renderTable(table, heading) {
+  function renderTable(table, heading, isNewRegistration) {
     const niceDate = formatNiceDate(table.sessionDateTime);
     document.getElementById('resultHeading').innerText = heading;
     document.getElementById('podIdTag').innerText = table.tableId;
@@ -905,6 +947,23 @@
     document.getElementById('podSchedule').innerText = `📅 First Session: ${niceDate}`;
     document.getElementById('debateText').innerText = `"${table.debate}"`;
     document.getElementById('meetUrl').href = table.jitsiUrl;
+
+    const calBtn = document.getElementById('calUrl');
+    const calHref = buildFrontendCalendarLink(table);
+    if (calHref !== "#") {
+      calBtn.href = calHref;
+      calBtn.style.display = "flex";
+    } else {
+      calBtn.style.display = "none";
+    }
+
+    const mailBanner = document.getElementById('mailNoticeBanner');
+    if (isNewRegistration && activeUserEmail) {
+      document.getElementById('sentEmailDisplay').innerText = activeUserEmail;
+      mailBanner.style.display = "block";
+    } else {
+      mailBanner.style.display = "none";
+    }
 
     const squadListEl = document.getElementById('squadList');
     squadListEl.innerHTML = "";
