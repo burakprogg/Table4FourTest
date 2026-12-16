@@ -218,7 +218,7 @@
 
     input:focus, select:focus { border-color: var(--accent); }
 
-    /* YENİ: AÇIK MASALAR HIZLI KATILIM ŞERİDİ */
+    /* AÇIK MASALAR HIZLI KATILIM ŞERİDİ */
     .hot-tables-banner {
       display: none;
       background: rgba(16, 185, 129, 0.08);
@@ -309,7 +309,6 @@
       color: #fff;
     }
 
-    /* YENİ: KONU BUTONU CANLI MASA SAYACI */
     .topic-count {
       display: none;
       background: rgba(16, 185, 129, 0.2);
@@ -366,6 +365,38 @@
       font-size: 0.76rem;
       font-weight: 700;
       white-space: nowrap;
+    }
+
+    /* YENİ: HIZLI SAAT SEÇİM BUTONLARI */
+    .quick-time-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 9px;
+    }
+
+    .quick-time-btn {
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .quick-time-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .quick-time-btn.active-preset {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #070d19;
     }
 
     .checkbox-group {
@@ -723,7 +754,7 @@
           </div>
         </div>
 
-        <!-- YENİ: AÇIK MASALAR HIZLI KATILIM ŞERİDİ -->
+        <!-- AÇIK MASALAR HIZLI KATILIM ŞERİDİ -->
         <div class="hot-tables-banner" id="hotTablesBanner">
           <div class="hot-tables-title">
             <span>🔥 Open Tables Looking for Peers</span>
@@ -777,7 +808,9 @@
 
           <div id="newDateTimeBox" style="margin-top: 12px;">
             <label for="sessionDateTime">First Session Date & Time</label>
-            <input type="datetime-local" id="sessionDateTime" />
+            <!-- YENİ: HIZLI SAAT BUTONLARI -->
+            <div class="quick-time-chips" id="quickTimeChips"></div>
+            <input type="datetime-local" id="sessionDateTime" oninput="clearQuickTimeHighlight()" />
           </div>
         </div>
 
@@ -974,7 +1007,70 @@
     }
   };
 
-  window.addEventListener('DOMContentLoaded', fetchOpenTables);
+  window.addEventListener('DOMContentLoaded', () => {
+    setupDateTimeControls();
+    fetchOpenTables();
+  });
+
+  // YENİ: Geçmiş tarih koruması (min) ve tek tıkla hızlı saat butonlarını kurar
+  function toLocalInputStr(d) {
+    const pad = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function setupDateTimeControls() {
+    const input = document.getElementById('sessionDateTime');
+    const now = new Date();
+    const minDate = new Date(now.getTime() + 15 * 60000);
+    input.min = toLocalInputStr(minDate);
+
+    const presets = [];
+
+    // Buton 1: Akşam 20:00'den önceyse Bu Akşam 21:00, değilse Yarın 19:00
+    if (now.getHours() < 20) {
+      const tonight = new Date(now);
+      tonight.setHours(21, 0, 0, 0);
+      presets.push({ label: "🌙 Tonight 21:00", value: toLocalInputStr(tonight) });
+    } else {
+      const tomorrowEarly = new Date(now);
+      tomorrowEarly.setDate(now.getDate() + 1);
+      tomorrowEarly.setHours(19, 0, 0, 0);
+      presets.push({ label: "🌆 Tomorrow 19:00", value: toLocalInputStr(tomorrowEarly) });
+    }
+
+    // Buton 2: Yarın 21:00
+    const tomorrowNight = new Date(now);
+    tomorrowNight.setDate(now.getDate() + 1);
+    tomorrowNight.setHours(21, 0, 0, 0);
+    presets.push({ label: "📅 Tomorrow 21:00", value: toLocalInputStr(tomorrowNight) });
+
+    // Buton 3: Önümüzdeki Cumartesi 15:00
+    const nextSat = new Date(now);
+    let daysToSat = (6 - now.getDay() + 7) % 7;
+    if (daysToSat === 0 && now.getHours() >= 14) daysToSat = 7;
+    nextSat.setDate(now.getDate() + daysToSat);
+    nextSat.setHours(15, 0, 0, 0);
+    presets.push({ label: "☀️ Sat 15:00", value: toLocalInputStr(nextSat) });
+
+    const chipsEl = document.getElementById('quickTimeChips');
+    chipsEl.innerHTML = "";
+    presets.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'quick-time-btn';
+      btn.innerText = p.label;
+      btn.onclick = () => {
+        input.value = p.value;
+        document.querySelectorAll('.quick-time-btn').forEach(b => b.classList.remove('active-preset'));
+        btn.classList.add('active-preset');
+      };
+      chipsEl.appendChild(btn);
+    });
+  }
+
+  function clearQuickTimeHighlight() {
+    document.querySelectorAll('.quick-time-btn').forEach(b => b.classList.remove('active-preset'));
+  }
 
   async function fetchOpenTables() {
     try {
@@ -1000,7 +1096,6 @@
     updateAvailableTables();
   }
 
-  // YENİ: Konu butonlarının üzerindeki canlı masa sayaçlarını günceller
   function updateTopicCounters() {
     const level = document.getElementById('userLevel').value;
     document.querySelectorAll('.topic-count').forEach(badge => {
@@ -1015,7 +1110,6 @@
     });
   }
 
-  // YENİ: Açık masaları en dolu olandan başlayarak hızlı katılım şeridinde listeler
   function renderHotTablesBanner() {
     const banner = document.getElementById('hotTablesBanner');
     const listEl = document.getElementById('hotTablesList');
@@ -1047,7 +1141,6 @@
     banner.style.display = 'block';
   }
 
-  // YENİ: Hızlı katılım şeridinden bir masaya tıklanınca konu, seviye ve masayı otomatik seçer
   function quickSelectTable(tableId, topic, level) {
     document.getElementById('userLevel').value = level;
     selectedTopic = topic;
@@ -1109,6 +1202,7 @@
     if (choiceId === 'NEW') {
       document.getElementById('optionNewTable').classList.add('selected-room');
       document.getElementById('newDateTimeBox').style.display = 'block';
+      setupDateTimeControls();
     } else {
       const target = document.getElementById('opt_' + choiceId);
       if (target) target.classList.add('selected-room');
@@ -1170,9 +1264,15 @@
       alert("Please enter a valid email and select an interest.");
       return;
     }
-    if (selectedTableChoice === "NEW" && !sessionDateTime) {
-      alert("Please pick a Date & Time for your new table's first session.");
-      return;
+    if (selectedTableChoice === "NEW") {
+      if (!sessionDateTime) {
+        alert("Please pick a Date & Time for your new table's first session.");
+        return;
+      }
+      if (new Date(sessionDateTime) <= new Date()) {
+        alert("Please choose a future Date & Time for your session.");
+        return;
+      }
     }
     if (!englishOk || !consentOk) {
       alert("Please accept both the English-only rule and the Data Processing Consent checkbox.");
