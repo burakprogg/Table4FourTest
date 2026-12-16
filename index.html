@@ -7,8 +7,7 @@
 
   <script>
     // =========================================================================
-    // BURAYA GOOGLE APPS SCRIPT WEB APP URL'Nİ YAPIŞTIR (TIRNAKLARI SİLME!)
-    // Örnek: const SCRIPT_URL = "https://script.google.com/macros/s/AKfy.../exec";
+    // BURAYA KENDİ TEST GOOGLE APPS SCRIPT URL'Nİ YAPIŞTIR (TIRNAKLARI SİLME!)
     // =========================================================================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxf4V_TbGFG8JELcd4EBGTLsnw7U-7WkI9awdH84dKflTADyBd8IpAvjT08bJTJ8VnC5w/exec";
   </script>
@@ -407,6 +406,70 @@
       line-height: 1.5;
     }
 
+    /* YENİ: MİNİ KONUŞMA REHBERİ STİLLERİ */
+    .guide-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+
+    .guide-box summary {
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .guide-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .guide-subhead {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      margin: 12px 0 6px;
+      letter-spacing: 0.3px;
+    }
+
+    .guide-questions {
+      margin: 0;
+      padding-left: 18px;
+      color: #e2e8f0;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .guide-questions li {
+      margin-bottom: 5px;
+    }
+
+    .vocab-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 6px;
+    }
+
+    .vocab-chip {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
     .squad-box {
       margin-top: 16px;
       border-top: 1px solid var(--border);
@@ -676,6 +739,18 @@
         <span id="debateText" style="font-style: italic; display: block; margin-top: 4px;"></span>
       </div>
 
+      <!-- YENİ: MİNİ KONUŞMA REHBERİ -->
+      <details class="guide-box" id="speakingGuideBox" open>
+        <summary>
+          <span>💡 Mini Speaking Guide (Keep the Talk Flowing)</span>
+          <span style="font-size: 0.75rem; color: var(--muted);">Click to toggle</span>
+        </summary>
+        <div class="guide-subhead">Follow-up Questions</div>
+        <ul class="guide-questions" id="guideQuestions"></ul>
+        <div class="guide-subhead">Useful Phrases & Vocabulary</div>
+        <div class="vocab-chips" id="guideVocab"></div>
+      </details>
+
       <div class="squad-box">
         <div class="squad-title">Table Roster (Max 4 Members)</div>
         <div id="squadList"></div>
@@ -701,6 +776,94 @@
   let cachedOpenTables = [];
   let currentSummaryText = "";
   let activeUserEmail = "";
+
+  // YENİ: KONULARA ÖZEL MİNİ KONUŞMA REHBERİ VERİLERİ
+  const SPEAKING_GUIDES = {
+    "Cinema & Series": {
+      questions: [
+        "What is a movie or series you could rewatch endlessly without getting bored?",
+        "Do you prefer slow-burn storytelling or fast-paced plot twists?",
+        "Which underrated film deserves way more recognition than it gets?"
+      ],
+      phrases: [
+        "binge-worthy",
+        "character arc",
+        "plot twist",
+        "lived up to the hype",
+        "steal the show"
+      ]
+    },
+    "History & Culture": {
+      questions: [
+        "Which historical era would you survive the longest in, and why?",
+        "How does local food or music reflect a country's history?",
+        "What is a cultural tradition from your region that surprises outsiders?"
+      ],
+      phrases: [
+        "turning point",
+        "stand the test of time",
+        "cultural heritage",
+        "ahead of its time",
+        "shape our perspective"
+      ]
+    },
+    "Tech & AI": {
+      questions: [
+        "Which everyday task would you happily hand over to AI forever?",
+        "Do you think smartphones have brought people closer or made us more isolated?",
+        "What piece of sci-fi technology do you hope becomes real in the next 10 years?"
+      ],
+      phrases: [
+        "game-changer",
+        "double-edged sword",
+        "cutting-edge",
+        "automate routine tasks",
+        "ethical dilemma"
+      ]
+    },
+    "Books & Philosophy": {
+      questions: [
+        "Has a single book ever genuinely changed how you make decisions?",
+        "Do you prefer physical books, e-readers, or audiobooks—and why?",
+        "Is happiness something we pursue, or a side effect of doing meaningful things?"
+      ],
+      phrases: [
+        "food for thought",
+        "page-turner",
+        "shift my mindset",
+        "read between the lines",
+        "timeless lesson"
+      ]
+    },
+    "Travel & Lifestyle": {
+      questions: [
+        "Would you rather live like a local in one city for a month or tour five countries?",
+        "What is the best unexpected experience you've had while traveling?",
+        "What daily habit has improved your quality of life the most?"
+      ],
+      phrases: [
+        "off the beaten path",
+        "culture shock",
+        "recharge my batteries",
+        "travel light",
+        "step out of my comfort zone"
+      ]
+    },
+    "Business & Economy": {
+      questions: [
+        "What makes a great manager or team leader in your experience?",
+        "If you had to launch a small side business tomorrow, what problem would it solve?",
+        "Do you think a 4-day workweek would actually boost productivity?"
+      ],
+      phrases: [
+        "work-life balance",
+        "think outside the box",
+        "burnout",
+        "long-term vision",
+        "take a calculated risk"
+      ]
+    }
+  };
 
   window.addEventListener('DOMContentLoaded', fetchOpenTables);
 
@@ -947,6 +1110,21 @@
     document.getElementById('podSchedule').innerText = `📅 First Session: ${niceDate}`;
     document.getElementById('debateText').innerText = `"${table.debate}"`;
     document.getElementById('meetUrl').href = table.jitsiUrl;
+
+    // YENİ: Mini Konuşma Rehberini Doldur
+    const guide = SPEAKING_GUIDES[table.topic];
+    const guideBox = document.getElementById('speakingGuideBox');
+    if (guide) {
+      document.getElementById('guideQuestions').innerHTML = guide.questions
+        .map(q => `<li>${q}</li>`)
+        .join('');
+      document.getElementById('guideVocab').innerHTML = guide.phrases
+        .map(p => `<span class="vocab-chip">${p}</span>`)
+        .join('');
+      guideBox.style.display = "block";
+    } else {
+      guideBox.style.display = "none";
+    }
 
     const calBtn = document.getElementById('calUrl');
     const calHref = buildFrontendCalendarLink(table);
