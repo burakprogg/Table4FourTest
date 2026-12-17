@@ -26,6 +26,7 @@
       --warning-border: #f59e0b;
       --success: #10b981;
       --danger: #ef4444;
+      --gold: #f59e0b;
       --border: #334155;
     }
 
@@ -156,10 +157,11 @@
       line-height: 1.45;
     }
 
+    /* 3 SEKMELİ YAPI */
     .tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
       background: var(--input-bg);
       padding: 5px;
       border-radius: 11px;
@@ -170,18 +172,27 @@
       background: transparent;
       border: none;
       color: var(--muted);
-      padding: 10px;
+      padding: 10px 6px;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.84rem;
       cursor: pointer;
       transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 500px) {
+      .tab-btn { font-size: 0.75rem; padding: 9px 4px; }
     }
 
     .tab-btn.active {
       background: var(--card);
       color: var(--accent);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .tab-btn.pro-tab-btn.active {
+      color: #fbbf24;
     }
 
     .row-2 {
@@ -367,7 +378,6 @@
       white-space: nowrap;
     }
 
-    /* YENİ: HIZLI SAAT SEÇİM BUTONLARI */
     .quick-time-chips {
       display: flex;
       flex-wrap: wrap;
@@ -397,6 +407,72 @@
       background: var(--accent);
       border-color: var(--accent);
       color: #070d19;
+    }
+
+    /* YENİ: PRO CLUBS (4+1) KARTI */
+    #pro-tab { display: none; }
+
+    .pro-hero-card {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .pro-hero-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .pro-badge {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fbbf24;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 99px;
+      text-transform: uppercase;
+    }
+
+    .pro-perks {
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      line-height: 1.55;
+    }
+
+    .pro-submit-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%);
+      color: #070d19;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: opacity 0.2s;
+    }
+
+    .pro-submit-btn:hover { opacity: 0.92; }
+    .pro-submit-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .pro-success-box {
+      display: none;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #a7f3d0;
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin-top: 12px;
     }
 
     .checkbox-group {
@@ -533,9 +609,7 @@
       align-items: center;
     }
 
-    .guide-box summary::-webkit-details-marker {
-      display: none;
-    }
+    .guide-box summary::-webkit-details-marker { display: none; }
 
     .guide-subhead {
       font-size: 0.78rem;
@@ -554,9 +628,7 @@
       line-height: 1.55;
     }
 
-    .guide-questions li {
-      margin-bottom: 5px;
-    }
+    .guide-questions li { margin-bottom: 5px; }
 
     .vocab-chips {
       display: flex;
@@ -723,8 +795,9 @@
     <!-- SAĞ PANEL -->
     <main class="main-panel">
       <div class="tabs">
-        <button class="tab-btn active" id="tabJoinBtn" onclick="switchTab('join')">Join / Create Table</button>
-        <button class="tab-btn" id="tabCheckBtn" onclick="switchTab('check')">Check My Table</button>
+        <button class="tab-btn active" id="tabJoinBtn" onclick="switchTab('join')">Join / Create</button>
+        <button class="tab-btn" id="tabCheckBtn" onclick="switchTab('check')">Check Table</button>
+        <button class="tab-btn pro-tab-btn" id="tabProBtn" onclick="switchTab('pro')">⭐ Pro Clubs (4+1)</button>
       </div>
 
       <!-- JOIN TAB -->
@@ -808,7 +881,6 @@
 
           <div id="newDateTimeBox" style="margin-top: 12px;">
             <label for="sessionDateTime">First Session Date & Time</label>
-            <!-- YENİ: HIZLI SAAT BUTONLARI -->
             <div class="quick-time-chips" id="quickTimeChips"></div>
             <input type="datetime-local" id="sessionDateTime" oninput="clearQuickTimeHighlight()" />
           </div>
@@ -841,6 +913,79 @@
           <input type="email" id="checkEmail" placeholder="name@example.com" />
         </div>
         <button class="submit-btn" id="checkSubmitBtn" onclick="submitCheck()">View My Table Status</button>
+      </div>
+
+      <!-- YENİ: PRO CLUBS (4+1) ÖN TALEP SEKMESİ -->
+      <div id="pro-tab">
+        <div class="pro-hero-card">
+          <div class="pro-hero-header">
+            <strong style="font-size: 1.05rem; color: #fef3c7;">Coach-Led Speaking Clubs (4 + 1)</strong>
+            <span class="pro-badge">Early Access · ~$10/mo</span>
+          </div>
+          <p style="margin: 0; font-size: 0.86rem; color: #cbd5e1; line-height: 1.5;">
+            Want guaranteed weekly consistency and real feedback? Join a fixed 4-student club led by a certified English coach.
+          </p>
+          <ul class="pro-perks">
+            <li><strong>4 Peers + 1 Coach:</strong> Structured 45-min weekly sessions at a fixed time.</li>
+            <li><strong>Personal Feedback:</strong> Pronunciation, grammar, and natural phrasing notes after each session.</li>
+            <li><strong>Zero Ghosting:</strong> Curated groups with high attendance commitment.</li>
+          </ul>
+        </div>
+
+        <div id="proFormContainer">
+          <div class="row-2">
+            <div class="form-group">
+              <label for="proName">Full Name</label>
+              <input type="text" id="proName" placeholder="e.g., Deniz Kaya" />
+            </div>
+            <div class="form-group">
+              <label for="proContact">WhatsApp or @Telegram</label>
+              <input type="text" id="proContact" placeholder="+90 5XX XXX XX XX" />
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="proEmail">Email Address</label>
+              <input type="email" id="proEmail" placeholder="name@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="proLevel">Current Level</label>
+              <select id="proLevel">
+                <option value="Confidence Builder (A2-B1)">Confidence Builder (A2–B1)</option>
+                <option value="Fluent & Conversational (B2+)">Fluent & Conversational (B2+)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <div class="form-group">
+              <label for="proTopic">Preferred Club Theme</label>
+              <select id="proTopic">
+                <option value="Cinema & Series">🎬 Cinema & Series</option>
+                <option value="History & Culture">🏛️ History & Culture</option>
+                <option value="Tech & AI">🤖 Tech & AI</option>
+                <option value="Books & Philosophy">📚 Books & Philosophy</option>
+                <option value="Travel & Lifestyle">✈️ Travel & Lifestyle</option>
+                <option value="Business & Economy">📈 Business & Economy</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="proTime">Preferred Time Slot</label>
+              <select id="proTime">
+                <option value="Weekday Evenings (19:00–22:00)">Weekday Evenings (19:00–22:00)</option>
+                <option value="Weekend Afternoons (14:00–18:00)">Weekend Afternoons (14:00–18:00)</option>
+                <option value="Flexible">Flexible</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="pro-submit-btn" id="proSubmitBtn" onclick="submitWaitlist()">
+            ⭐ Join Early Access Waitlist (No Payment Now)
+          </button>
+        </div>
+
+        <div class="pro-success-box" id="proSuccessBox"></div>
       </div>
     </main>
   </div>
@@ -927,13 +1072,7 @@
         "Do you prefer slow-burn storytelling or fast-paced plot twists?",
         "Which underrated film deserves way more recognition than it gets?"
       ],
-      phrases: [
-        "binge-worthy",
-        "character arc",
-        "plot twist",
-        "lived up to the hype",
-        "steal the show"
-      ]
+      phrases: ["binge-worthy", "character arc", "plot twist", "lived up to the hype", "steal the show"]
     },
     "History & Culture": {
       questions: [
@@ -941,13 +1080,7 @@
         "How does local food or music reflect a country's history?",
         "What is a cultural tradition from your region that surprises outsiders?"
       ],
-      phrases: [
-        "turning point",
-        "stand the test of time",
-        "cultural heritage",
-        "ahead of its time",
-        "shape our perspective"
-      ]
+      phrases: ["turning point", "stand the test of time", "cultural heritage", "ahead of its time", "shape our perspective"]
     },
     "Tech & AI": {
       questions: [
@@ -955,13 +1088,7 @@
         "Do you think smartphones have brought people closer or made us more isolated?",
         "What piece of sci-fi technology do you hope becomes real in the next 10 years?"
       ],
-      phrases: [
-        "game-changer",
-        "double-edged sword",
-        "cutting-edge",
-        "automate routine tasks",
-        "ethical dilemma"
-      ]
+      phrases: ["game-changer", "double-edged sword", "cutting-edge", "automate routine tasks", "ethical dilemma"]
     },
     "Books & Philosophy": {
       questions: [
@@ -969,13 +1096,7 @@
         "Do you prefer physical books, e-readers, or audiobooks—and why?",
         "Is happiness something we pursue, or a side effect of doing meaningful things?"
       ],
-      phrases: [
-        "food for thought",
-        "page-turner",
-        "shift my mindset",
-        "read between the lines",
-        "timeless lesson"
-      ]
+      phrases: ["food for thought", "page-turner", "shift my mindset", "read between the lines", "timeless lesson"]
     },
     "Travel & Lifestyle": {
       questions: [
@@ -983,13 +1104,7 @@
         "What is the best unexpected experience you've had while traveling?",
         "What daily habit has improved your quality of life the most?"
       ],
-      phrases: [
-        "off the beaten path",
-        "culture shock",
-        "recharge my batteries",
-        "travel light",
-        "step out of my comfort zone"
-      ]
+      phrases: ["off the beaten path", "culture shock", "recharge my batteries", "travel light", "step out of my comfort zone"]
     },
     "Business & Economy": {
       questions: [
@@ -997,13 +1112,7 @@
         "If you had to launch a small side business tomorrow, what problem would it solve?",
         "Do you think a 4-day workweek would actually boost productivity?"
       ],
-      phrases: [
-        "work-life balance",
-        "think outside the box",
-        "burnout",
-        "long-term vision",
-        "take a calculated risk"
-      ]
+      phrases: ["work-life balance", "think outside the box", "burnout", "long-term vision", "take a calculated risk"]
     }
   };
 
@@ -1012,7 +1121,6 @@
     fetchOpenTables();
   });
 
-  // YENİ: Geçmiş tarih koruması (min) ve tek tıkla hızlı saat butonlarını kurar
   function toLocalInputStr(d) {
     const pad = (n) => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -1025,8 +1133,6 @@
     input.min = toLocalInputStr(minDate);
 
     const presets = [];
-
-    // Buton 1: Akşam 20:00'den önceyse Bu Akşam 21:00, değilse Yarın 19:00
     if (now.getHours() < 20) {
       const tonight = new Date(now);
       tonight.setHours(21, 0, 0, 0);
@@ -1038,13 +1144,11 @@
       presets.push({ label: "🌆 Tomorrow 19:00", value: toLocalInputStr(tomorrowEarly) });
     }
 
-    // Buton 2: Yarın 21:00
     const tomorrowNight = new Date(now);
     tomorrowNight.setDate(now.getDate() + 1);
     tomorrowNight.setHours(21, 0, 0, 0);
     presets.push({ label: "📅 Tomorrow 21:00", value: toLocalInputStr(tomorrowNight) });
 
-    // Buton 3: Önümüzdeki Cumartesi 15:00
     const nextSat = new Date(now);
     let daysToSat = (6 - now.getDay() + 7) % 7;
     if (daysToSat === 0 && now.getHours() >= 14) daysToSat = 7;
@@ -1234,8 +1338,58 @@
   function switchTab(tab) {
     document.getElementById('join-tab').style.display = tab === 'join' ? 'block' : 'none';
     document.getElementById('check-tab').style.display = tab === 'check' ? 'block' : 'none';
+    document.getElementById('pro-tab').style.display = tab === 'pro' ? 'block' : 'none';
     document.getElementById('tabJoinBtn').classList.toggle('active', tab === 'join');
     document.getElementById('tabCheckBtn').classList.toggle('active', tab === 'check');
+    document.getElementById('tabProBtn').classList.toggle('active', tab === 'pro');
+  }
+
+  async function submitWaitlist() {
+    const name = document.getElementById('proName').value.trim();
+    const contact = document.getElementById('proContact').value.trim();
+    const email = document.getElementById('proEmail').value.trim().toLowerCase();
+    const level = document.getElementById('proLevel').value;
+    const topic = document.getElementById('proTopic').value;
+    const preferredTime = document.getElementById('proTime').value;
+
+    if (name.length < 3 || !email || !email.includes("@") || contact.length < 5) {
+      alert("Please fill in your name, valid email, and WhatsApp/Telegram contact.");
+      return;
+    }
+
+    const btn = document.getElementById('proSubmitBtn');
+    btn.disabled = true;
+    btn.innerText = "Saving your spot...";
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "join_waitlist",
+          name,
+          contact,
+          email,
+          level,
+          topic,
+          preferredTime
+        })
+      });
+      const result = await response.json();
+
+      if (result.status === "ok" || result.status === "already_waitlisted") {
+        document.getElementById('proFormContainer').style.display = 'none';
+        const box = document.getElementById('proSuccessBox');
+        box.innerHTML = `✅ <strong>${result.message}</strong><br/><span style="font-size: 0.82rem; color: #cbd5e1;">Saved preferences: ${topic} · ${level} · ${preferredTime}</span>`;
+        box.style.display = 'block';
+      } else {
+        alert("Notice: " + (result.message || "Could not join waitlist."));
+      }
+    } catch (err) {
+      alert("Connection error. Please check your internet or Script URL.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "⭐ Join Early Access Waitlist (No Payment Now)";
+    }
   }
 
   async function submitJoin() {
